@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set blog_sec = get_section(path="blog/_index.md") %}
+{% set pages_sec = get_section(path="pages/_index.md") %}
+{% set tags_tax = get_taxonomy(kind="tags") %}
+
+{% set total_words = 0 %}
+{% set total_minutes = 0 %}
+{% for p in blog_sec.pages %}
+  {% set_global total_words = total_words + p.word_count %}
+  {% set_global total_minutes = total_minutes + p.reading_time %}
+{% endfor %}
+{% for p in pages_sec.pages %}
+  {% set_global total_words = total_words + p.word_count %}
+  {% set_global total_minutes = total_minutes + p.reading_time %}
+{% endfor %}
+
+<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-neutral-800 pb-6">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-50">{{ page.title }}</h1>
+      <p class="mt-2 text-base text-neutral-400">{{ page.description }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Visualization mode">
+      <button type="button" role="tab" data-view="graph" aria-selected="true" class="explore-tab min-h-11 px-4 py-2 rounded-lg text-sm font-medium border border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 aria-selected:bg-primary-600 aria-selected:text-neutral-950 aria-selected:border-primary-500 cursor-pointer transition">
+        Graph Map
+      </button>
+      <button type="button" role="tab" data-view="grid" aria-selected="false" class="explore-tab min-h-11 px-4 py-2 rounded-lg text-sm font-medium border border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 aria-selected:bg-primary-600 aria-selected:text-neutral-950 aria-selected:border-primary-500 cursor-pointer transition">
+        Grid Explorer
+      </button>
+      <button type="button" role="tab" data-view="timeline" aria-selected="false" class="explore-tab min-h-11 px-4 py-2 rounded-lg text-sm font-medium border border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 aria-selected:bg-primary-600 aria-selected:text-neutral-950 aria-selected:border-primary-500 cursor-pointer transition">
+        Timeline
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Metrics -->
+  <dl class="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 tabular-nums">
+    <div class="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <dt class="text-xs font-medium text-neutral-400">Blog Articles</dt>
+      <dd class="mt-1 text-2xl font-bold text-neutral-50">{{ blog_sec.pages | length }}</dd>
+    </div>
+    <div class="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <dt class="text-xs font-medium text-neutral-400">Static Pages</dt>
+      <dd class="mt-1 text-2xl font-bold text-neutral-50">{{ pages_sec.pages | length }}</dd>
+    </div>
+    <div class="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <dt class="text-xs font-medium text-neutral-400">Total Words</dt>
+      <dd class="mt-1 text-2xl font-bold text-neutral-50">{{ total_words | num_format(locale=locale) }}</dd>
+    </div>
+    <div class="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <dt class="text-xs font-medium text-neutral-400">Reading Time</dt>
+      <dd class="mt-1 text-2xl font-bold text-neutral-50">{{ total_minutes }} min</dd>
+    </div>
+    <div class="col-span-2 sm:col-span-1 rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <dt class="text-xs font-medium text-neutral-400">Tags</dt>
+      <dd class="mt-1 text-2xl font-bold text-neutral-50">{{ tags_tax.items | length }}</dd>
+    </div>
+  </dl>
+
+  <!-- Filter Bar -->
+  <div class="mt-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-lg border border-neutral-800 bg-neutral-900/70 p-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="explore-filter" class="sr-only">Filter content</label>
+      <input
+        id="explore-filter"
+        type="search"
+        placeholder="Filter by title, tag, or description..."
+        class="w-full sm:w-64 min-h-10 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-primary-400"
+      />
+      <select id="explore-section-filter" aria-label="Filter by section" class="min-h-10 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-primary-400">
+        <option value="all">All Sections</option>
+        <option value="blog">Blog Posts</option>
+        <option value="pages">Pages</option>
+      </select>
+      <select id="explore-feature-filter" aria-label="Filter by feature" class="min-h-10 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-1.5 text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-primary-400">
+        <option value="all">All Features</option>
+        <option value="math">KaTeX Math</option>
+        <option value="diagram">Mermaid Diagrams</option>
+        <option value="audio">Audio Player</option>
+        <option value="interactive">Interactive JS</option>
+      </select>
+    </div>
+    <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-neutral-400">
+      <span id="explore-count" class="tabular-nums"></span>
+      <button id="explore-reset" type="button" class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-neutral-300 hover:bg-neutral-800 hover:text-neutral-50 cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Graph View -->
+  <section id="view-graph" class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="lg:col-span-2 rounded-xl border border-neutral-800 bg-neutral-900 overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-neutral-800 text-xs text-neutral-400">
+        <span>Tap any node to inspect connections &amp; details</span>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="size-2.5 rounded-full bg-primary-500 inline-block"></span> Article</span>
+          <span class="inline-flex items-center gap-1"><span class="size-2.5 rounded-full bg-ok-500 inline-block"></span> Tag</span>
+          <span class="inline-flex items-center gap-1"><span class="size-2.5 rounded-full bg-warn-500 inline-block"></span> Page</span>
+        </div>
+      </div>
+      <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-neutral-950/60">
+        <svg id="content-graph-svg" class="block w-full h-full touch-manipulation" viewBox="0 0 800 500" role="img" aria-label="Interactive content relationship graph"></svg>
+      </div>
+    </div>
+
+    <aside id="graph-inspector" class="rounded-xl border border-neutral-800 bg-neutral-900 p-5 flex flex-col justify-between">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-primary-400">Node Inspector</div>
+        <h2 id="inspector-title" class="mt-2 text-xl font-bold text-neutral-50">Select a node</h2>
+        <p id="inspector-desc" class="mt-2 text-sm text-neutral-400">
+          Click or tap any node in the graph to view its metadata, tags, reading time, and direct link.
+        </p>
+        <div id="inspector-meta" class="mt-4 flex flex-wrap gap-2"></div>
+        <div id="inspector-connections" class="mt-4 text-xs text-neutral-400"></div>
+      </div>
+      <div id="inspector-actions" class="mt-6 pt-4 border-t border-neutral-800 hidden">
+        <a id="inspector-link" href="#" class="inline-flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-primary-500 transition">
+          Open Page &rarr;
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Grid View -->
+  <section id="view-grid" class="mt-6 hidden">
+    <div id="explore-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- Timeline View -->
+  <section id="view-timeline" class="mt-6 hidden">
+    <div id="explore-timeline-container" class="space-y-4"></div>
+  </section>
+</div>
+
+<script id="content-data" type="application/json">
+{
+  "posts": [
+    {% for p in blog_sec.pages %}
+    {
+      "id": {{ p.path | json_encode() | safe }},
+      "section": "blog",
+      "title": {{ p.title | default(value="") | json_encode() | safe }},
+      "description": {{ p.description | default(value="") | json_encode() | safe }},
+      "url": {{ p.permalink | json_encode() | safe }},
+      "date": {{ p.date | default(value="") | json_encode() | safe }},
+      "words": {{ p.word_count }},
+      "readingTime": {{ p.reading_time }},
+      "tags": {{ p.taxonomies.tags | default(value=[]) | json_encode() | safe }},
+      "math": {% if p.extra and p.extra.math %}true{% else %}false{% endif %},
+      "diagram": {% if p.extra and p.extra.diagram %}true{% else %}false{% endif %},
+      "interactive": {% if p.extra and p.extra.game_of_fifteen %}true{% else %}false{% endif %},
+      "audio": {% if p.slug == "audio-player-shortcode" %}true{% else %}false{% endif %},
+      "image": {% if p.extra and p.extra.image %}{{ get_url(path=p.path ~ p.extra.image) | json_encode() | safe }}{% else %}{{ get_url(path="/img/default-banner.webp") | json_encode() | safe }}{% endif %}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ],
+  "pages": [
+    {% for p in pages_sec.pages %}
+    {
+      "id": {{ p.path | json_encode() | safe }},
+      "section": "pages",
+      "title": {{ p.title | default(value="") | json_encode() | safe }},
+      "description": {{ p.description | default(value="") | json_encode() | safe }},
+      "url": {{ p.permalink | json_encode() | safe }},
+      "date": "",
+      "words": {{ p.word_count }},
+      "readingTime": {{ p.reading_time }},
+      "tags": [],
+      "math": false,
+      "diagram": false,
+      "interactive": false,
+      "audio": false,
+      "image": {{ get_url(path="/img/default-banner.webp") | json_encode() | safe }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ],
+  "tags": [
+    {% for t in tags_tax.items %}
+    {
+      "name": {{ t.name | json_encode() | safe }},
+      "url": {{ t.permalink | json_encode() | safe }},
+      "count": {{ t.pages | length }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+<script defer src="{{ get_url(path='/js/zolarwind/explore.js') }}" integrity="sha384-{{ get_hash(path='/js/zolarwind/explore.js') }}"></script>
+{% endblock content %}

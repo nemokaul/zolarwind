@@ -14,6 +14,21 @@
   <meta charset="UTF-8">
   <meta http-equiv="x-ua-compatible" content="ie=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = stored || "light dark";
+        var resolved = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {
+        var fallback = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", fallback);
+      }
+    })();
+  </script>
   <meta name="generator" content="{{ config.extra.generator | default(value='Zola') }}">
 
   {{<head.description_meta config={config} page={page_value} section={section_value} />}}
@@ -46,11 +61,31 @@
     <script defer src="{{ get_url(path='/js/diagram/mermaid-config.js') }}" integrity="sha384-{{ get_hash(path='/js/diagram/mermaid-config.js') }}"></script>
   {% endif %}
 </head>
-<body>
+<body class="min-h-dvh flex flex-col antialiased selection:bg-primary-700 selection:text-neutral-50">
+  <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-md focus:bg-primary-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-50 focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-primary-400">
+    Skip to main content
+  </a>
   {% include "partials/header.html" %}
-  <main id="content">
+  <main id="content" class="flex-1">
     {% block content %}{% endblock content %}
   </main>
   {% include "partials/footer.html" %}
+  <button
+    id="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    title="Back to top"
+    hidden
+    class="fixed bottom-5 end-5 z-30 inline-flex size-11 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900/90 text-neutral-100 shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 hover:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer"
+  >
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75 12 8.25l7.5 7.5" />
+    </svg>
+  </button>
+  <div id="resume-toast" role="status" aria-live="polite" hidden class="fixed bottom-5 start-5 z-30 flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900/95 px-3.5 py-2 text-xs font-medium text-neutral-100 shadow-lg backdrop-blur-sm">
+    <span id="resume-toast-text"></span>
+    <button id="resume-toast-top" type="button" class="rounded-full bg-primary-800 px-2 py-0.5 text-primary-100 hover:bg-primary-700 cursor-pointer">Top</button>
+    <button id="resume-toast-dismiss" type="button" aria-label="Dismiss" class="rounded-full p-0.5 text-neutral-400 hover:text-neutral-100 cursor-pointer">&times;</button>
+  </div>
 </body>
 </html>

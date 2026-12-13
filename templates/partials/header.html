@@ -5,70 +5,129 @@
   {% set current_path = section.path %}
 {% endif %}
 
-<header class="sticky top-0 w-full z-10">
-  <nav class="bg-neutral-950">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 border-b-1 border-neutral-700">
-        <div class="flex items-center">
-          <div class="flex-shrink-0">
-            <a href="{{ get_url(path='/') }}" aria-label="{{ res.aria_to_homepage }}">
-              <div class="h-8 w-8 text-neutral-200 hover:text-neutral-50 fill-current">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor">
-                  <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10L21 12M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21C9.55228 21 10 20.5523 10 20V16C10 15.4477 10.4477 15 11 15H13C13.5523 15 14 15.4477 14 16V20C14 20.5523 14.4477 21 15 21M9 21H15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </a>
-          </div>
-          <div class="hidden md:block">
-            <div class="ms-8 flex items-center gap-2">
-              {% if config.extra.menu_pages %}
-                {% for entry in config.extra.menu_pages %}
-                  {% if entry.url == current_path %}
-                    <span aria-current="page" class="px-3 py-2 rounded-md font-medium text-neutral-200 bg-neutral-800">{{ entry.title }}</span>
-                  {% else %}
-                    <a class="px-3 py-2 rounded-md font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-700 focus:outline-none focus:text-neutral-700 focus:bg-neutral-200" href="{{ get_url(path=entry.url) }}" title="{{ entry.title }}">{{ entry.title }}</a>
-                  {% endif %}
-                {% endfor %}
-              {% endif %}
-              {% if config.build_search_index %}
-                <a href="{{ get_url(path='/pages/search/') }}" aria-label="{{ res.aria_search }}" title="{{ res.search_title }}" class="flex items-center justify-center cursor-pointer p-2 rounded-full text-neutral-200 hover:text-neutral-50 hover:bg-neutral-700 focus:outline-none focus:text-neutral-700 focus:bg-neutral-200 transition ease-in-out duration-250">
-                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                  </svg>
-                </a>
-              {% endif %}
-              {% include "partials/toggle-theme.html" %}
-            </div>
-          </div>
-        </div>
-        <div class="-me-2 flex items-center gap-1 md:hidden">
-          {% if config.build_search_index %}
-            <a href="{{ get_url(path='/pages/search/') }}" aria-label="{{ res.aria_search }}" title="{{ res.search_title }}" class="inline-flex items-center justify-center p-2 rounded-md text-neutral-200 hover:text-neutral-50 hover:bg-neutral-700 focus:outline-none focus:bg-neutral-200 focus:text-neutral-800">
-              <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-              </svg>
-            </a>
-          {% endif %}
-          {% include "partials/toggle-theme.html" %}
+<header class="sticky top-0 w-full z-20 bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800">
+  <div id="reading-progress" aria-hidden="true" class="h-0.5 w-0 bg-primary-500 transition-[width] duration-75"></div>
+  <nav aria-label="Primary" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center gap-6 min-w-0">
+        <a
+          href="{{ get_url(path='/') }}"
+          aria-label="{{ res.aria_to_homepage }}"
+          class="flex items-center gap-2.5 shrink-0 rounded-md px-1.5 py-1 text-neutral-100 hover:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+        >
+          <span class="h-7 w-7 text-primary-500 fill-current" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor">
+              <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10L21 12M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21C9.55228 21 10 20.5523 10 20V16C10 15.4477 10.4477 15 11 15H13C13.5523 15 14 15.4477 14 16V20C14 20.5523 14.4477 21 15 21M9 21H15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="font-bold tracking-tight text-base truncate">{{ config.extra.title | default(value="Zolarwind") }}</span>
+        </a>
+
+        <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+          <li>
+            <a
+              href="{{ get_url(path='/blog/') }}"
+              {% if current_path == "/blog/" %}aria-current="page"{% endif %}
+              class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+            >Blog</a>
+          </li>
+          <li>
+            <a
+              href="{{ get_url(path='/pages/explore/') }}"
+              {% if current_path == "/pages/explore/" %}aria-current="page"{% endif %}
+              class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+            >Explore</a>
+          </li>
           {% if config.extra.menu_pages %}
-          <details class="site-menu relative">
-            <summary class="inline-flex cursor-pointer items-center justify-center rounded-md p-2 text-neutral-200 hover:bg-neutral-700 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400" aria-label="{{ res.aria_menu }}">
-              <svg class="menu-open h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-              <svg class="menu-close h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            </summary>
-            <div class="absolute end-0 top-full z-20 min-w-48 rounded-md border border-neutral-700 bg-neutral-950 px-2 pt-2 pb-3 shadow-md">
-              {% for entry in config.extra.menu_pages %}
-                {% if entry.url == current_path %}
-                  <span aria-current="page" class="block px-3 py-2 rounded-md font-medium text-neutral-200 bg-neutral-800">{{ entry.title }}</span>
-                {% else %}
-                  <a class="mt-1 block px-3 py-2 rounded-md font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-700 focus:outline-none focus:text-neutral-800 focus:bg-neutral-200" href="{{ get_url(path=entry.url) }}" title="{{ entry.title }}">{{ entry.title }}</a>
-                {% endif %}
-              {% endfor %}
-            </div>
-          </details>
+            {% for entry in config.extra.menu_pages %}
+              <li>
+                <a
+                  href="{{ get_url(path=entry.url) }}"
+                  {% if entry.url == current_path %}aria-current="page"{% endif %}
+                  class="px-3 py-2 rounded-md text-sm font-medium text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+                  title="{{ entry.title }}"
+                >{{ entry.title }}</a>
+              </li>
+            {% endfor %}
           {% endif %}
-        </div>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        {% if config.build_search_index %}
+          <a
+            href="{{ get_url(path='/pages/search/') }}"
+            aria-label="{{ res.aria_search }}"
+            title="{{ res.search_title }} (/)"
+            {% if current_path == "/pages/search/" %}aria-current="page"{% endif %}
+            class="flex size-11 items-center justify-center rounded-full text-neutral-200 hover:text-neutral-50 hover:bg-neutral-800 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition"
+          >
+            <svg class="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+          </a>
+        {% endif %}
+        {% include "partials/toggle-theme.html" %}
+        <button
+          id="drawer-open"
+          type="button"
+          aria-label="{{ res.aria_menu }}"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          class="md:hidden inline-flex size-11 items-center justify-center rounded-md text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer transition"
+        >
+          <svg class="h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
     </div>
   </nav>
 </header>
+
+<dialog class="Drawer" id="mobile-drawer" aria-label="Navigation drawer">
+  <div class="Drawer-scroller">
+    <nav class="Drawer-sheet bg-neutral-950 text-neutral-100 border-e border-neutral-800 p-4" aria-label="Mobile navigation">
+      <div class="flex items-center justify-between pb-4 border-b border-neutral-800">
+        <span class="font-bold text-base text-neutral-100">{{ config.extra.title | default(value="Zolarwind") }}</span>
+        <button
+          id="drawer-close"
+          type="button"
+          aria-label="Close menu"
+          autofocus
+          class="inline-flex size-11 items-center justify-center rounded-md text-neutral-300 hover:bg-neutral-800 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 cursor-pointer"
+        >
+          <svg class="h-6 w-6" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <ul class="mt-4 flex flex-col gap-1 list-none p-0 m-0">
+        <li>
+          <a href="{{ get_url(path='/') }}" {% if current_path == "/" %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Home</a>
+        </li>
+        <li>
+          <a href="{{ get_url(path='/blog/') }}" {% if current_path == "/blog/" %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Blog</a>
+        </li>
+        <li>
+          <a href="{{ get_url(path='/pages/explore/') }}" {% if current_path == "/pages/explore/" %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Explore Content</a>
+        </li>
+        {% if config.extra.menu_pages %}
+          {% for entry in config.extra.menu_pages %}
+            <li>
+              <a href="{{ get_url(path=entry.url) }}" {% if entry.url == current_path %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">{{ entry.title }}</a>
+            </li>
+          {% endfor %}
+        {% endif %}
+        {% if config.build_search_index %}
+          <li>
+            <a href="{{ get_url(path='/pages/search/') }}" {% if current_path == "/pages/search/" %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">{{ res.search_title }}</a>
+          </li>
+        {% endif %}
+        <li>
+          <a href="{{ get_url(path='/tags/') }}" {% if current_path == "/tags/" %}aria-current="page"{% endif %} class="flex items-center min-h-11 px-3 py-2 rounded-md text-base font-medium text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50 aria-[current=page]:bg-neutral-800 aria-[current=page]:text-primary-400">Tags</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</dialog>

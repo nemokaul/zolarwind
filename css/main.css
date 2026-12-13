@@ -1,14 +1,119 @@
 @import "tailwindcss";
 
-html[data-theme="light"] audio { color-scheme: light; }
-html[data-theme="dark"] audio { color-scheme: dark; }
+:root {
+    color-scheme: light dark;
+    background-color: var(--color-neutral-950);
+    scrollbar-color: var(--color-neutral-700) var(--color-neutral-950);
 
-.site-menu summary { list-style: none; }
-.site-menu summary::-webkit-details-marker { display: none; }
-.site-menu summary::marker { content: ""; }
-.site-menu .menu-close, .site-menu[open] .menu-open { display: none; }
-.site-menu[open] .menu-close { display: block; }
-.site-menu:not([open]) > div { display: none; }
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+    }
+}
+
+/* Theme toggle icon visibility (works without JS too) */
+#theme-toggle .theme-icon-sun { display: none; }
+#theme-toggle .theme-icon-moon { display: block; }
+
+@media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) #theme-toggle .theme-icon-sun {
+        display: block;
+    }
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) #theme-toggle .theme-icon-moon {
+        display: none;
+    }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle .theme-icon-sun {
+    display: block;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle .theme-icon-moon {
+    display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) #theme-toggle .theme-icon-sun {
+    display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) #theme-toggle .theme-icon-moon {
+    display: block;
+}
+
+/* Mobile swipeable navigation drawer (<dialog>) */
+.Drawer {
+    --drawer-width: min(20em, 80dvw, 100dvw - 24px);
+    --drawer-backdrop: 0;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+}
+
+.Drawer::backdrop {
+    background: #000;
+    opacity: calc(var(--drawer-backdrop) / 2);
+}
+
+.Drawer-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .Drawer-scroller {
+        scroll-behavior: smooth;
+    }
+}
+
+.Drawer-scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+    .Drawer {
+        timeline-scope: --drawer-fade;
+        animation: fade-drawer-backdrop linear both;
+        animation-timeline: --drawer-fade;
+    }
+
+    .Drawer-scroller {
+        scroll-timeline: --drawer-fade x;
+    }
+
+    @property --drawer-backdrop {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+    }
+
+    @keyframes fade-drawer-backdrop {
+        0% { --drawer-backdrop: 1; }
+        100% { --drawer-backdrop: 0; }
+    }
+}
 
 @theme {
     --color-*: initial;
@@ -153,8 +258,14 @@ html[data-theme="dark"] audio { color-scheme: dark; }
         @apply bg-primary-800 text-primary-100;
     }
 
+    h1, h2, h3, h4, h5, h6 {
+        text-wrap: balance;
+    }
     .prose {
         @apply leading-normal;
+    }
+    .prose p, .prose blockquote, .prose li {
+        text-wrap: pretty;
     }
     .prose > * + * {
         @apply mt-4;
@@ -383,16 +494,12 @@ html[data-theme="dark"] audio { color-scheme: dark; }
     overflow-y: hidden;
 }
 
-:root {
-    background-color: var(--color-neutral-950);
-}
-
 html {
     --scrollbar-bg: var(--color-neutral-950);
     --scrollbar-thumb: var(--color-neutral-700);
     --scrollbar-thumb-hover: var(--color-neutral-500);
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-bg);
-    scroll-padding-top: 4rem;
+    scroll-padding-top: 5rem;
 }
 
 input[type="search"] {
@@ -406,30 +513,31 @@ input[type="search"]::-webkit-search-cancel-button {
     display: none;
 }
 
-
 /* See https://github.com/mermaid-js/mermaid/issues/2644#issuecomment-2313201033 */
 [data-theme='dark'] .mermaid {
     filter: invert(0.85) hue-rotate(45deg);
 }
 
-/* WebKit */
-::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-}
+/* Legacy WebKit scrollbar fallback when scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
 
-::-webkit-scrollbar-track {
-    background: var(--scrollbar-bg);
-}
+    ::-webkit-scrollbar-track {
+        background: var(--scrollbar-bg);
+    }
 
-::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb);
-    border-radius: 6px;
-    border: 3px solid var(--scrollbar-bg);
-}
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border-radius: 6px;
+        border: 3px solid var(--scrollbar-bg);
+    }
 
-::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scrollbar-thumb-hover);
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--scrollbar-thumb-hover);
+    }
 }
 
 /* Used for light-dark-image, default: show light image, hide dark image; light images comes first */
